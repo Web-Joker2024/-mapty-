@@ -64,7 +64,7 @@ class App {
     this._getLocalStorage();
     form.addEventListener('submit', this._newWorkout.bind(this));
     inputType.addEventListener('change', this._toggleElevationField);
-    // containerWorkouts.addEventListener("click",this._moveOnMarker.bind(this))
+    containerWorkouts.addEventListener('click', this._moveOnMarker.bind(this));
   }
   _getPosition() {
     if (navigator.geolocation) {
@@ -157,7 +157,6 @@ class App {
     this._hideForm();
 
     this._setLocalStorage();
-    
   }
 
   _renderWorkout(workout) {
@@ -214,7 +213,7 @@ class App {
     }
     form.insertAdjacentHTML('afterend', html);
     buttonWorkout = document.querySelectorAll('.btn-cont');
-    // this._btnWorkout()
+    this._btnWorkout();
   }
   _renderWorkoutOnMap(workout) {
     L.marker(workout.coords)
@@ -233,24 +232,24 @@ class App {
       )
       .openPopup();
   }
-  //   _moveOnMarker(e){
-  // const workoutEl = e.target.closest(".workout")
-  //  //GUARD CLAUSE
-  //  if(!workoutEl) return;
-  //  const workout = this.#workouts.find(work => work.id === workoutEl.dataset.id)
+  _moveOnMarker(e) {
+    const workoutEl = e.target.closest('.workout');
+    //GUARD CLAUSE
+    if (!workoutEl) return;
+    const workout = this.#workouts.find(
+      work => work.id === workoutEl.dataset.id,
+    );
 
-  //  this.#map.setView(workout.coords,this.#mapZoomLevel,{
-  //   animate:true,
-  //   pane:{
-  //     duration:1,
-  //   }
+    this.#map.setView(workout.coords, this.#mapZoomLevel, {
+      animate: true,
+      pane: {
+        duration: 1,
+      },
+    });
 
-  //  })
-
-  //  workout.click()
-
-  //  console.log(workout)
-  //   }
+    workout.click();
+    //  console.log(workout)
+  }
   _setLocalStorage() {
     //Access local storage api
     localStorage.setItem('workouts', JSON.stringify(this.#workouts));
@@ -269,48 +268,52 @@ class App {
     localStorage.removeItem('workouts');
     location.reload();
   }
-_btnWorkout() {
+  _btnWorkout() {
     let index;
-     let workoutEdit;  
+    let workoutEdit;
+    let indexDel;
     buttonWorkout.forEach(btn =>
       btn.addEventListener('click', function (e) {
         if (e.target.classList.contains('btn-edit')) {
           console.log(e.target.closest('.workout').dataset.id);
           index = app.#workouts.findIndex(
-            workout => workout.id == e.target.closest('.workout').dataset.id
+            workout => workout.id == e.target.closest('.workout').dataset.id,
           );
           workoutEdit = app.#workouts[index];
           app._showForm();
-          if (workoutEdit.type === "cycling"){
-            inputType.value = workoutEdit.type
-            app._toggleElevationField()
+          if (workoutEdit.type == 'cycling') {
+            inputType.value = workoutEdit.type;
+            app._toggleElevationField();
           }
           //           inputDistance.value = workoutEdit.distance;
           //           inputDuration.value = workoutEdit.duration;
           // workoutEdit.cadence? inputCadence.value = workoutEdit.cadence : inputElevation.value = workoutEdit.eleveationGain
-form.addEventListener("submit",function(e){
-  e.preventDefault()
-  let typeEd,distanceEd,durationEd,cadenceEd,elevationEd;
-  typeEd = inputType.value
-  distanceEd =inputDistance.value
-  durationEd = inputDuration.value
-  cadenceEd = inputCadence.value
-  elevationEd = inputElevation.value
-  workoutEdit.distance = inputDistance.value
-  workoutEdit.duration = inputDuration.value
-  workoutEdit.type = inputType.value
-  if (workoutEdit.type == "running") {
-    workoutEdit.cadence = inputCadence.value
-    workoutEdit.pace = workoutEdit.distance / (workoutEdit.duration/60)
-  }
-  if (workoutEdit.type == "cycling") {
-    workoutEdit.eleveationGain = inputElevation.value
-    workoutEdit.speed = workoutEdit.distance / (workoutEdit.duration/60)
-  }
-   app.#workouts[index] = workoutEdit
- console.log(app.#workouts[index])
 
-let html = `<h2 class="workout__title">${workoutEdit.description}</h2>
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            let typeEd, distanceEd, durationEd, cadenceEd, elevationEd;
+            typeEd = inputType.value;
+            distanceEd = inputDistance.value;
+            durationEd = inputDuration.value;
+            cadenceEd = inputCadence.value;
+            elevationEd = inputElevation.value;
+            workoutEdit.distance = inputDistance.value;
+            workoutEdit.duration = inputDuration.value;
+            workoutEdit.type = inputType.value;
+            if (workoutEdit.type == 'running') {
+              workoutEdit.cadence = inputCadence.value;
+              workoutEdit.pace =
+                workoutEdit.distance / (workoutEdit.duration / 60);
+            }
+            if (workoutEdit.type == 'cycling') {
+              workoutEdit.eleveationGain = inputElevation.value;
+              workoutEdit.speed =
+                workoutEdit.distance / (workoutEdit.duration / 60);
+            }
+            app.#workouts[index] = workoutEdit;
+            console.log(app.#workouts[index]);
+
+            let html = `<h2 class="workout__title">${workoutEdit.description}</h2>
            <div class="workout__details">
              <span class="workout__icon">${typeEd.toLowerCase() === 'running' ? '🏃' : '🚴'}</span>
              <span class="workout__value">${distanceEd}</span>
@@ -323,8 +326,8 @@ let html = `<h2 class="workout__title">${workoutEdit.description}</h2>
            </div>
   
      `;
-     if (typeEd.toLowerCase() === 'running') {
-       html += `
+            if (typeEd.toLowerCase() === 'running') {
+              html += `
                  <div class="workout__details">
              <span class="workout__icon">⚡️</span>
              <span class="workout__value">${workoutEdit.pace.toFixed(1)}</span>
@@ -340,39 +343,49 @@ let html = `<h2 class="workout__title">${workoutEdit.description}</h2>
              <button class=" btn btn-del">Delete</button>
            </div>
          </li>`;
-     }
-     if (typeEd.toLowerCase() === 'cycling') {
-         html += `
-                    <div class="workout__details">
-               <span class="workout__icon">⚡️</span>
-               <span class="workout__value">${workoutEdit.speed.toFixed(1)}</span>
-               <span class="workout__unit">km/h</span>
-           </div>
-           <div class="workout__details">
-             <span class="workout__icon">⛰</span>
-             <span class="workout__value">${elevationEd}</span>
-             <span class="workout__unit">m</span>
-           </div>
-            <div class="btn-cont">
-             <button class="btn btn-edit">Edit</button>
-             <button class=" btn btn-del">Delete</button>
-           </div>`
-          }
-  console.log(workoutEdit)
-  document.querySelectorAll(".workout")[index].textContent = html;
-  console.log(document.querySelectorAll(".workout")[index].innerHTML)
+            }
+            //  if (typeEd.toLowerCase() === 'cycling') {
+            //      html += `
+            //                 <div class="workout__details">
+            //            <span class="workout__icon">⚡️</span>
+            //            <span class="workout__value">${workoutEdit.speed.toFixed(1)}</span>
+            //            <span class="workout__unit">km/h</span>
+            //        </div>
+            //        <div class="workout__details">
+            //          <span class="workout__icon">⛰</span>
+            //          <span class="workout__value">${elevationEd}</span>
+            //          <span class="workout__unit">m</span>
+            //        </div>
+            //         <div class="btn-cont">
+            //          <button class="btn btn-edit">Edit</button>
+            //          <button class=" btn btn-del">Delete</button>
+            //        </div>`
+            //       }
+            console.log(workoutEdit);
+            document.querySelectorAll('.workout')[index].textContent = html;
+            console.log(document.querySelectorAll('.workout')[index].innerHTML);
 
-  app._hideForm()
-  app.reset()
-  localStorage.setItem("workouts",JSON.stringify(app.#workouts))
-})
-
-
+            app._hideForm();
+            app.reset();
+            localStorage.setItem('workouts', JSON.stringify(app.#workouts));
+          });
         }
-      })
-    )
-    ;
+        if (e.target.classList.contains('btn-del')) {
+          console.log(e.target.closest('.workout').dataset.id);
+          indexDel = app.#workouts.findIndex(
+            workout => workout.id == e.target.closest('.workout').dataset.id,
+          );
+          L.marker(app.#workouts[indexDel].coords).remove()
+          console.log(indexDel);
+          app.#workouts.splice(index, 1);
+          console.log(app.#workouts);
+          app.reset();
+          localStorage.setItem('workouts', JSON.stringify(app.#workouts));
+          app._getLocalStorage();
+        }
+      }),
+    );
   }
 }
 const app = new App();
-app._btnWorkout()
+// app._btnWorkout()
